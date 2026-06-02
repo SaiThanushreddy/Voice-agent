@@ -1,0 +1,148 @@
+services:
+  # ── LiveKit server (WebRTC signaling + relay) ──────────────────────────
+  livekit:
+    image: livekit/livekit-server:latest
+    container_name: pharma-livekit
+    ports:
+      - "127.0.0.1:7880:7880"
+      - "127.0.0.1:7881:7881"
+      - "50000-50100:50000-50100/udp"
+    environment:
+      LIVEKIT_KEYS: "devkey: secret"
+      LIVEKIT_PORT: "7880"
+    command: --dev --bind 0.0.0.0 --port 7880 --udp-port 50000-50100
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:7880"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    restart: unless-stopped
+    networks:
+      - pharma-net
+
+  # ── FastAPI backend ───────────────────────────────────────────────────
+  api:
+    build:
+      context: .
+      target: backend
+    container_name: pharma-api
+    init: true
+    ports:
+      - "127.0.0.1:8000:8000"
+    env_file:
+      - .env
+    environment:
+      - DB_ENGINE=${DB_ENGINE:-sqlite}
+      - PORT=8000
+      - DATA_DIR=/app/data
+    volumes:
+      - ./data:/app/data
+      - ./audit_logs:/app/audit_logs
+    depends_on:
+      livekit:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - pharma-net
+
+  # ── Agent worker (LiveKit voice pipeline) ──────────────────────────────
+  agent:
+    build:
+      context: .
+      target: backend
+    container_name: pharma-agent
+    init: true
+    env_file:
+      - .env
+    environment:
+      - DB_ENGINE=${DB_ENGINE:-sqlite}
+      - LIVEKIT_URL=ws://livekit:7880
+      - LIVEKIT_API_KEY=devkey
+      - LIVEKIT_API_SECRET=secret
+      - DATA_DIR=/app/data
+    volumes:
+      - ./data:/app/data
+      - ./audit_logs:/app/audit_logs
+    command: python3 app/livekit_agent.py dev
+    depends_on:
+      livekit:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - pharma-net
+
+  # ── Next.js frontend (nginx) ──────────────────────────────────────────
+  frontend:
+    build:
+      context: .
+      target: frontend
+    container_name: pharma-frontend
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      - NEXT_PUBLIC_LIVEKIT_URL=ws://localhost:7880
+      - NEXT_PUBLIC_API_URL=http://localhost:8000
+    depends_on:
+      api:
+        condition: service_healthy
+      livekit:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - pharma-net
+
+  # ── ChromaDB (optional, external vector store) ────────────────────────
+  chromadb:
+    image: chromadb/chroma:0.6.3
+    container_name: pharma-chromadb
+    profiles: ["external"]
+    ports:
+      - "127.0.0.1:8001:8000"
+    volumes:
+      - chroma_data:/chroma/chroma
+    environment:
+      - IS_PERSISTENT=TRUE
+      - ANONYMIZED_TELEMETRY=FALSE
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v2/heartbeat"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    restart: unless-stopped
+    networks:
+      - pharma-net
+
+  # ── PostgreSQL (optional, external SQL engine) ─────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: pharma-postgres
+    profiles: ["external"]
+    ports:
+      - "127.0.0.1:5432:5432"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-pharma}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pharma}
+      POSTGRES_DB: ${POSTGRES_DB:-pharma}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "${POSTGRES_USER:-pharma}"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+    networks:
+      - pharma-net
+
+volumes:
+  chroma_data:
+  postgres_data:
+
+networks:
+  pharma-net:
+    driver: bridge

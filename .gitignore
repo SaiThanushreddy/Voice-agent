@@ -1,0 +1,80 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+.eggs/
+*.egg
+
+# Virtual environment
+venv/
+.venv/
+env/
+.python-version
+
+# Environment files (keep .env.example)
+.env
+.env.local
+.env.development
+.env.production
+frontend/.env.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.pydevproject
+.settings/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Node (frontend)
+**/node_modules/
+**/.next/
+**/.turbo/
+
+# TypeScript
+*.tsbuildinfo
+
+# Log files
+*.log
+audit_logs/*.jsonl
+
+# Test / Coverage
+.pytest_cache/
+.coverage
+htmlcov/
+coverage/
+.tox/
+
+# ChromaDB (generated at runtime)
+data/chroma_db/
+
+# Downloaded raw data
+archive/
+data/**/_download/
+
+# Docker
+*.pid
+*.sock
+
+# Jupyter
+*.ipynb
+.ipynb_checkpoints/
+
+# Temp files
+*.tmp
+*.temp
+*.bak
+*.backup
+
+# Semantic Router cache
+.semantic_router_cache/
+.router_cache/

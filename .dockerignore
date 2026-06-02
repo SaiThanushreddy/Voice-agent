@@ -1,0 +1,50 @@
+# Git
+.git/
+.gitignore
+
+# Python
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+*.egg-info/
+
+# Node (recursive)
+**/node_modules/
+**/.next/
+**/.turbo/
+
+# Build artifacts
+dist/
+build/
+*.tar.gz
+
+# Environment (all variants)
+.env
+.env.*
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Data (mounted as volumes in Docker)
+data/chroma_db/
+audit_logs/
+
+# Docker
+*.log
+
+# Documentation
+*.md
+README*
+LICENSE*
+
+# CI
+.github/

@@ -1,0 +1,40 @@
+# Core framework
+fastapi==0.136.3
+uvicorn[standard]==0.48.0
+websockets>=13,<16
+python-dotenv==1.2.2
+pydantic==2.13.4
+pydantic-settings==2.14.1
+
+# LLM + Embeddings
+openai==2.38.0
+
+# Semantic routing (embedding-based query classifier)
+semantic-router>=0.1.15
+
+# Vector database
+chromadb==1.5.9
+
+# LiveKit Agents (voice pipeline)
+livekit-agents==1.5.15
+livekit-plugins-deepgram==1.5.15
+livekit-plugins-elevenlabs==1.5.15
+livekit-plugins-openai==1.5.15
+livekit-plugins-silero==1.5.15
+livekit-plugins-turn-detector==1.5.15
+
+# Standalone STT/TTS (for demo.py without LiveKit)
+deepgram-sdk==6.1.1
+elevenlabs==2.50.0
+
+# Data processing
+pandas==2.2.3
+numpy>=1.26,<3
+rapidfuzz>=3.0
+
+# PostgreSQL (optional, for docker deployment)
+psycopg2-binary>=2.9
+
+# Testing
+pytest>=8.0
+pytest-asyncio>=0.23
